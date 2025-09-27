@@ -2,15 +2,15 @@ body {
   text-align: center;
   margin: 0;
   padding: 0;
-  background-color: #482e52;
-  color: white;
+  background-color: #222;
+  color: rgb(203, 176, 176);
   font-family: Arial, sans-serif;
 }
 
 canvas {
   margin-top: 50px;
-  border: 2px solid rgb(156, 97, 203);
-  background-color: rgb(85, 141, 119);
+  border: 2px solid white;
+  background-color: black;
   display: block;
   margin-left: auto;
   margin-right: auto;

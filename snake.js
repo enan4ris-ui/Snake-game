@@ -11,7 +11,7 @@ let food = { x: 420, y: 220 };
 let direction = { x: gridSize, y: 0 };
 let score = 0;
 let gameInterval;
-let isGameover = false;
+let isGameOver = false;
 let gameStarted = false;
 
 function startGame() {
@@ -23,7 +23,7 @@ function startGame() {
   food = { x: 420, y: 220 };
   direction = { x: gridSize, y: 0 };
   score = 0;
-  isGameover = false;
+  isGameOver = false;
   gameStarted = true;
   clearInterval(gameInterval);
   gameInterval = setInterval(gameLoop, 100);
@@ -33,12 +33,12 @@ function startGame() {
 
 function endGame() {
   clearInterval(gameInterval);
-  isGameover = true;
+  isGameOver = true;
   drawGame();
 }
 
 function changeDirection(event) {
-  if (isGameover) return;
+  if (isGameOver) return;
 
   if (event.key === "ArrowUp" && direction.y === 0) {
     direction = { x: 0, y: -gridSize };
@@ -50,3 +50,105 @@ function changeDirection(event) {
     direction = { x: gridSize, y: 0 };
   }
 }
+
+function detectCollision() {
+  const head = snake[0];
+  if (
+    head.x < 0 ||
+    head.x >= canvas.width ||
+    head.y < 0 ||
+    head.y >= canvas.height
+  ) {
+    return true;
+  }
+  for (let i = 1; i < snake.length; i++) {
+    if (head.x === snake[i].x && head.y === snake[i].y) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function eatFood() {
+  const head = snake[0];
+  if (head.x === food.x && head.y === food.y) {
+    score += 10;
+    snake.push({});
+    food = {
+      x: Math.floor(Math.random() * (canvas.width / gridSize)) * gridSize,
+      y: Math.floor(Math.random() * (canvas.height / gridSize)) * gridSize,
+    };
+  }
+}
+function gameLoop() {
+  if (detectCollision()) {
+    endGame();
+    return;
+  }
+  const head = { x: snake[0].x + direction.x, y: snake[0].y + direction.y };
+  snake.unshift(head);
+
+  eatFood();
+
+  if (!isGameOver) {
+    snake.pop();
+  }
+  drawGame();
+}
+
+function drawGame() {
+  ctx.clearTect(0, 0, canvas.width, canvas.height);
+
+  snake.forEach((segment, index) => {
+    if (index === 0) {
+      ctx.fillStyle = "red";
+    } else {
+      ctx.fillStyle = "green";
+    }
+    ctx.fillRect(segment.x, segment.y, gridSize, gridSize);
+  });
+  ctx.fillStyle = "yellow";
+  ctx.beginPath(),
+    ctx.arc(
+      food.x + gridSize / 2,
+      food.y + gridSize / 2,
+      gridSize / 2,
+      gridSize / 2,
+      0,
+      Math.PI * 2
+    ),
+    ctx.fill();
+
+  ctx.fillStyle = "white";
+  ctx.font = "20px Arial";
+  ctx.fillText("Score: " + score, 10, 30);
+
+  if (isGameOver) {
+    ctx.fillStyle = "white";
+    ctx.font = "30px Arial";
+    ctx.fillText("Game Over", canvas.width / 2 - 85, canvas.height / 2);
+    ctx.font = "20px Arial";
+    ctx.fillText(
+      "Score:" + score,
+      canvas.width / 2 - 40,
+      canvas.height / 2 + 30
+    );
+    ctx.fillText(
+      "Click to Restart",
+      canvas.width / 2 - 75,
+      canvas.height / 2 + 60
+    );
+  } else if (!gameStarted) {
+    ctx.fillStyle = "white";
+    ctx.font = "30px Arial";
+    ctx.fillText("Click to Start", canvas.width / 2 - 85, canvas.height / 2);
+  }
+}
+
+window.addEventListener("keydown", changeDirection);
+canvas.addEventListener("click", () => {
+  if (isGameOver) {
+    startGame();
+  }
+});
+drawGame();
